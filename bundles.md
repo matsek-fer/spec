@@ -190,6 +190,69 @@ to the next section. A wrong answer shows `if_wrong.note` and navigates to
 which is the point of putting the hooks in frontmatter instead of baking
 interactivity into the body.
 
+## Folds
+
+Any Markdown body — `blog.md`, `solution.md`, `proof.md`, a forest tree —
+may fold a passage away: a proof under its theorem, a hint under an
+exercise, a long computation. A fold is a quoted block whose first line
+carries a marker:
+
+````markdown
+**Teorem.** Svaka podgrupa indeksa 2 je normalna.
+
+> [!proof]- Dokaz
+> Neka je $H \le G$ indeksa 2 i $g \notin H$. Lijevi koseti su $H$ i $gH$,
+> desni su $H$ i $Hg$.
+>
+> $$gH = G \setminus H = Hg$$
+>
+> Dakle $gH = Hg$ za svaki $g$.
+
+Tekst nakon dokaza.
+````
+
+Rules:
+
+- **The marker line** is `> [!kind]-` for a fold that starts closed or
+  `> [!kind]+` for one that starts open, followed by an optional title.
+  `kind` is lowercase kebab-case (`[a-z][a-z0-9-]*`) and is not a closed
+  list: `proof`, `hint`, `solution`, `answer` and `example` are the usual
+  ones, and a renderer may style by kind but must fold every kind. The
+  title is inline Markdown and may contain math; without one the label is
+  the kind, capitalised.
+- **Every line of the fold starts with `>`**, blank lines included (a bare
+  `>`). The fold ends at the first line that does not. There is no lazy
+  continuation: a line you forgot to quote is outside the fold, visibly,
+  instead of being pulled in by a rule nobody remembers.
+- **The body is ordinary Markdown** — paragraphs, lists, tables, math,
+  another fold. Two limits. A display formula inside a fold stays on one
+  line (`> $$…$$`), because math is extracted before quoting is understood
+  and a formula spanning quoted lines would carry the `>` into TeX. And a
+  section heading never goes inside a fold: `section_concepts` and
+  checkpoint anchors address sections, and a folded heading is not one.
+- **A quoted block without the marker and sign is still a blockquote.**
+  `> [!TIP] …`, with no `-` or `+`, is not a fold.
+
+**Degraded rendering.** The syntax is Obsidian's foldable callout, so a
+vault folds it natively, and a renderer that has never heard of folds
+shows a blockquote that opens with the marker line — everything is still
+there to read. **Activated rendering** (the library site, the editor) is a
+`<details>` element with the title as its `<summary>`: the browser does the
+folding, no script runs.
+
+Raw HTML `<details>` in a body is not a fold and should not be used for
+one. Markdown inside an HTML block is parsed differently from renderer to
+renderer, and a block-by-block editor cannot treat an element that opens
+in one block and closes in another as one thing.
+
+A fold is presentation, not a new kind of content: its text is retrieved,
+embedded and licensed like the text around it, and it does not relax any
+rule about what a file may contain. `problem.md` is still the statement
+with no hints — a hint folded into it is still a hint in it. Folds change
+no schema and no accept/reject rule, so the validator is unaffected and
+`schema_version` stays `1.0`: a file with folds is a valid 1.0 file to
+every tool, old or new.
+
 ## Experience reports
 
 An experience bundle is a member's report on using one of the tools: what

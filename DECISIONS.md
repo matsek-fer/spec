@@ -130,3 +130,29 @@ Bundles (`problems/ proofs/ blogs/`) are unchanged and the site keeps
 consuming them; the forest is additive. Mechanically converted trees
 from problem/proof bundles carry the bundle's author and provenance.
 
+---
+
+## D-008 · Folds are quoted blocks, not HTML and not scripts
+
+**Date:** 2026-12-08 · **Status:** locked
+
+Lecture notes written as web pages fold their proofs and hints; the
+bundle format had no way to say "this passage starts closed", so bringing
+such notes into the library meant either flattening them or writing raw
+`<details>`, which the editor cannot edit as a block and renderers parse
+inconsistently.
+
+A fold is a quoted block that opens with `[!kind]-` (closed) or
+`[!kind]+` (open) and a title — Obsidian's foldable-callout syntax,
+specified in `bundles.md`, "Folds". It was chosen over raw HTML and over
+a new fence syntax for three reasons: a vault already folds it; any
+renderer that ignores it still shows a readable blockquote, so nothing is
+lost as content; and a quoted block is a single Markdown block, so the
+editor edits and comments on a fold as one unit.
+
+Folding is the browser's `<details>`. The body still carries no scripts,
+styles or forms: D-008 does not open the door to interactive content, and
+the editor's sanitiser stays as it is. A demo that needs code is a
+separate decision.
+
+No schema changes and `schema_version` stays `1.0`.
